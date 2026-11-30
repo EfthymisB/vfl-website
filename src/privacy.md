@@ -25,8 +25,8 @@ you about the season. If your team marks a free agent as interested, that player
 your name and your email address, so they can get in touch.
 
 **Players.** The team contact enters each player's full name, date of birth, nationality and
-position, and optionally a shirt number, height, preferred foot, department and a photo. We use
-these to register the squad and to set
+position, and optionally a shirt number, height, preferred foot, department (and whether they
+supervise it) and a photo. We use these to register the squad and to set
 the team up on [Sofascore]({{ site.social.sofascore }}), which runs the league's fixtures, results
 and statistics.
 
@@ -41,13 +41,13 @@ competitive you like it, and optionally a phone number, your current and previou
 few words about yourself.
 
 For your squad place, you also give your date of birth and nationality, and optionally your
-preferred foot, height, department and a photo, so the team you join doesn't have to ask you
-again.
+preferred foot, height, department (and whether you supervise it) and a photo, so the team you
+join doesn't have to ask you again.
 
 **Who sees it.** Your profile is shown to the team contacts of this season's teams, so they can
 find players. Your email address and phone number are shown only to the teams that mark you as
 interested, and you can see which teams those are on your profile page. Your date of birth,
-nationality, foot, height, department and photo are shown only to the team you join, when you
+nationality, foot, height, department (with the supervisor tick) and photo are shown only to the team you join, when you
 accept its offer: teams looking through the pool don't see them. If you move to a new team
 on loan, your current team's contact can see your name and which team you've joined. The
 organisers see everything. We use it only to help you find a team; we rely on your agreement,
@@ -134,7 +134,7 @@ we use it: email [{{ site.email }}](mailto:{{ site.email }}). If you're unhappy 
 handled it, you can complain to the Information Commissioner's Office at
 [ico.org.uk](https://ico.org.uk).
 
-<p class="dim">Last updated 10 November 2026.</p>
+<p class="dim">Last updated 30 November 2026.</p>
 
 </div>
 </section>

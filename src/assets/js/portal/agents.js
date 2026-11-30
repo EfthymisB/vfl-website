@@ -1,7 +1,7 @@
 // VFL free-agent pool: the player's own page, and the pool panel on a team's page.
 import {
   html, raw, toast, friendly, fmtDate, initials, logoUrl, ageOn, adultMaxDob, countryOptions,
-  FEET, departmentOptions, shrinkPhoto, uploadPhoto, removePhotos, photoUrls, fmtBytes,
+  FEET, departmentOptions, supervisorCheck, syncSupervisor, shrinkPhoto, uploadPhoto, removePhotos, photoUrls, fmtBytes,
   positions as squadPositions,
 } from "./lib.js";
 
@@ -351,6 +351,7 @@ export async function agentPage(ctx) {
             <div class="field">
               <label for="fa-dept">Department <span class="opt">optional</span></label>
               <select id="fa-dept" name="department">${raw(departmentOptions(a.department))}</select>
+              ${raw(supervisorCheck(a))}
             </div>
           </div>
           <div class="photo-pick">
@@ -418,6 +419,7 @@ export async function agentPage(ctx) {
         }
         return;
       }
+      if (e.target.id === "fa-dept") syncSupervisor(e.target);
       if (e.target.id === "fa-current") {
         const other = root.querySelector("[data-fa-other]");
         other.hidden = e.target.value !== "__other";
@@ -447,6 +449,7 @@ export async function agentPage(ctx) {
         preferred_foot: fd.get("preferred_foot") || null,
         height_cm: fd.get("height_cm") === "" || fd.get("height_cm") == null ? null : Number(fd.get("height_cm")),
         department: fd.get("department") || null,
+        is_supervisor: fd.get("is_supervisor") === "on",
       };
       const isNew = !A.profile;
       form.querySelectorAll("[data-err]").forEach((el) => (el.textContent = ""));
