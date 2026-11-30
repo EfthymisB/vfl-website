@@ -236,7 +236,7 @@ function render() {
           <button class="btn btn--sm" type="button" data-export="players" ${S.players.length ? "" : "disabled"}>Export players CSV</button>
         </div>
       </div>
-      ${S.teams.length ? raw(teamTable()) : raw(`<p class="muted empty">No teams invited for this season yet.</p>`)}
+      ${S.teams.length ? raw(teamCards()) : raw(`<p class="muted empty">No teams invited for this season yet.</p>`)}
     </details>
 
     <details class="panel admin-more" id="board-departments" ${open("board-departments")}>
@@ -429,55 +429,57 @@ function exportAgents() {
   toast(`Exported ${S.agents.length} free agents.`);
 }
 
-function teamTable() {
+// One card per team (the same card as the free agents), two to a row on wide
+// screens: a table needed eight columns and scrolled sideways.
+function teamCards() {
   return html`
-    <div class="table-scroll">
-      <table class="admin-table">
-        <thead><tr>
-          <th scope="col"><span class="visually-hidden">Logo</span></th>
-          <th scope="col">Team</th>
-          <th scope="col">Kits</th>
-          <th scope="col">Contact</th>
-          <th scope="col">Paid</th>
-          <th scope="col">Squad</th>
-          <th scope="col">Signed off</th>
-          <th scope="col"><span class="visually-hidden">Actions</span></th>
-        </tr></thead>
-        <tbody>
-          ${S.teams.map((t) => {
-            const sq = squadOf(t.id);
-            const caps = sq.filter((p) => p.is_captain).length;
-            const gks = sq.filter((p) => p.position === "goalkeeper").length;
-            const pics = sq.filter((p) => p.photo_path).length;
-            const onSofa = sq.filter((p) => p.on_sofascore).length;
-            const logo = logoUrl(S.sb, t.logo_path);
-            return raw(html`
-              <tr>
-                <td class="admin-table__logo">${logo ? raw(html`<a href="${logo}" target="_blank" rel="noopener" title="Open logo"><img src="${logo}" alt="" width="36" height="36" loading="lazy"></a>`) : raw(html`<span class="logo-ph">${initials(t.name)}</span>`)}</td>
-                <td><strong>${t.name}</strong>${t.short_name || (t.studio && t.studio !== t.name) ? raw(html`<br><span class="dim">${[t.short_name, t.studio && t.studio !== t.name ? t.studio : ""].filter(Boolean).join(" · ")}</span>`) : ""}${t.team_notes ? raw(html`<span class="team-note" title="${t.team_notes}">${t.team_notes.slice(0, 70)}${t.team_notes.length > 70 ? "…" : ""}</span>`) : ""}${t.admin_notes ? raw(html`<br><span class="note" title="${t.admin_notes}">📝 ${t.admin_notes.slice(0, 40)}${t.admin_notes.length > 40 ? "…" : ""}</span>`) : ""}</td>
-                <td><span class="admin-kits">${raw(shirtSvg(t.kit_primary, { size: 44, onLight: true, label: `Primary: ${kitLabel(t.kit_primary) || "not set"}` }))}${raw(shirtSvg(t.kit_secondary, { size: 44, onLight: true, label: `Secondary: ${kitLabel(t.kit_secondary) || "not set"}` }))}</span></td>
-                <td>${t.contact_name || raw(`<span class="dim">—</span>`)}<br><span class="dim mono-sm">${t.contact_email}</span></td>
-                <td>
-                  ${S.ro
-                    ? raw(html`<span class="pill ${t.paid ? "pill--ok" : ""}">${t.paid ? "Paid" : "Unpaid"}</span>`)
-                    : raw(html`<label class="check check--sm"><input type="checkbox" data-paid="${t.id}" ${t.paid ? "checked" : ""}><span>${t.paid ? "Paid" : "Unpaid"}</span></label>`)}
-                  ${t.paid && (t.paid_at || t.paid_note) ? raw(html`<br><span class="dim">${t.paid_at ? fmtDate(t.paid_at) : ""}${t.paid_note ? ` · ${t.paid_note}` : ""}</span>`) : ""}
-                </td>
-                <td>${sq.length} player${sq.length === 1 ? "" : "s"}<br>
-                  <span class="${caps === 1 ? "ok" : "warn"}">${caps === 1 ? "Captain ✓" : caps ? "2+ captains" : "No captain"}</span>
-                  <span class="dim nowrap">· ${gks} GK</span>${sq.length ? raw(html`<br><span class="dim nowrap">${pics}/${sq.length} photos</span>
-                  <br><span class="${onSofa === sq.length ? "ok" : "dim"} nowrap" data-sofa-count>${onSofa}/${sq.length} on Sofascore</span>`) : ""}</td>
-                <td>${t.signed_off_at ? raw(html`<span class="ok">✓ ${fmtDate(t.signed_off_at)}</span>`) : raw(`<span class="dim">Not yet</span>`)}</td>
-                <td class="admin-table__actions">
-                  <a class="btn btn--ghost btn--sm" href="/portal/?team=${t.id}">Open</a>
-                  ${S.ro
-                    ? raw(html`<button class="btn btn--ghost btn--sm" type="button" data-view-team="${t.id}">Details</button>`)
-                    : raw(html`<button class="btn btn--ghost btn--sm" type="button" data-edit-team="${t.id}">Edit</button>`)}
-                </td>
-              </tr>`);
-          })}
-        </tbody>
-      </table>
+    <div class="agents team-cards">
+      ${S.teams.map((t) => {
+        const sq = squadOf(t.id);
+        const caps = sq.filter((p) => p.is_captain).length;
+        const gks = sq.filter((p) => p.position === "goalkeeper").length;
+        const pics = sq.filter((p) => p.photo_path).length;
+        const onSofa = sq.filter((p) => p.on_sofascore).length;
+        const logo = logoUrl(S.sb, t.logo_path);
+        const sub = [t.short_name, t.studio && t.studio !== t.name ? t.studio : ""].filter(Boolean).join(" · ");
+        return raw(html`
+          <article class="agent team-card" data-team-row="${t.id}">
+            <header class="agent__head">
+              ${logo
+                ? raw(html`<a href="${logo}" target="_blank" rel="noopener" title="Open logo"><img class="team__logo" src="${logo}" alt="" width="40" height="40" loading="lazy"></a>`)
+                : raw(html`<span class="team__badge">${initials(t.name)}</span>`)}
+              <div class="agent__who">
+                <h3 class="agent__name">${t.name}</h3>
+                ${sub ? raw(html`<div class="dim team-card__sub">${sub}</div>`) : ""}
+              </div>
+              <span class="admin-kits">${raw(shirtSvg(t.kit_primary, { size: 40, onLight: true, label: `Primary: ${kitLabel(t.kit_primary) || "not set"}` }))}${raw(shirtSvg(t.kit_secondary, { size: 40, onLight: true, label: `Secondary: ${kitLabel(t.kit_secondary) || "not set"}` }))}</span>
+            </header>
+            <dl class="agent__facts">
+              <div><dt>Contact</dt><dd>${t.contact_name || raw(`<span class="dim">—</span>`)}<br><span class="dim mono-sm">${t.contact_email}</span></dd></div>
+              <div><dt>Squad</dt><dd>${sq.length} player${sq.length === 1 ? "" : "s"} ·
+                <span class="${caps === 1 ? "ok" : "warn"}">${caps === 1 ? "Captain ✓" : caps ? "2+ captains" : "No captain"}</span>
+                <span class="dim nowrap">· ${gks} GK</span>${sq.length ? raw(html`<br><span class="dim nowrap">${pics}/${sq.length} photos</span> ·
+                <span class="${onSofa === sq.length ? "ok" : "dim"} nowrap" data-sofa-count>${onSofa}/${sq.length} on Sofascore</span>`) : ""}</dd></div>
+              <div><dt>Fee</dt><dd>
+                ${S.ro
+                  ? raw(html`<span class="pill ${t.paid ? "pill--ok" : ""}">${t.paid ? "Paid" : "Unpaid"}</span>`)
+                  : raw(html`<label class="check check--sm"><input type="checkbox" data-paid="${t.id}" ${t.paid ? "checked" : ""}><span>${t.paid ? "Paid" : "Unpaid"}</span></label>`)}
+                ${t.paid && (t.paid_at || t.paid_note) ? raw(html`<br><span class="dim">${t.paid_at ? fmtDate(t.paid_at) : ""}${t.paid_note ? ` · ${t.paid_note}` : ""}</span>`) : ""}</dd></div>
+              <div><dt>Signed off</dt><dd>${t.signed_off_at ? raw(html`<span class="ok">✓ ${fmtDate(t.signed_off_at)}</span>`) : raw(`<span class="dim">Not yet</span>`)}</dd></div>
+            </dl>
+            ${t.team_notes ? raw(html`<p class="agent__about team-note" title="${t.team_notes}">${t.team_notes.slice(0, 200)}${t.team_notes.length > 200 ? "…" : ""}</p>`) : ""}
+            ${t.admin_notes ? raw(html`<p class="agent__about note" title="${t.admin_notes}">📝 ${t.admin_notes.slice(0, 120)}${t.admin_notes.length > 120 ? "…" : ""}</p>`) : ""}
+            <footer class="agent__foot">
+              <span></span>
+              <span class="agent__actions">
+                <a class="btn btn--ghost btn--sm" href="/portal/?team=${t.id}">Open</a>
+                ${S.ro
+                  ? raw(html`<button class="btn btn--ghost btn--sm" type="button" data-view-team="${t.id}">Details</button>`)
+                  : raw(html`<button class="btn btn--ghost btn--sm" type="button" data-edit-team="${t.id}">Edit</button>`)}
+              </span>
+            </footer>
+          </article>`);
+      })}
     </div>`;
 }
 
@@ -662,7 +664,7 @@ function departmentGroups() {
   const { team, groups } = byDepartment();
   return groups.map((g) => html`
     <details class="dept">
-      <summary>${g.label} <span class="count">${g.players.length}</span></summary>
+      <summary><span class="dept__name">${g.label}</span><span class="dept__count">${g.players.length} player${g.players.length === 1 ? "" : "s"}</span></summary>
       <div class="table-scroll">
         <table class="fa-phases__table">
           <thead><tr><th scope="col">Team</th><th scope="col">Player</th><th scope="col">Position</th><th scope="col">Nationality</th></tr></thead>
