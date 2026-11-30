@@ -6,7 +6,7 @@ import {
   logoUrl, LOGO_TYPES, LOGO_MAX, initials,
   KIT_COLOURS, KIT_MAX, KIT_ROLES, normHex, colourName, kitLabel, shirtSvg,
   FEET, footLabel, shrinkPhoto, photoUrls, uploadPhoto, removePhotos, fmtBytes, isRetryableUpload,
-  flagImg, departmentLabel, departmentOptions,
+  flagImg, departmentLabel, departmentOptions, supervisorCheck, syncSupervisor,
 } from "./lib.js";
 import { agentPage, poolSection, poolAction, pendingSignings, loanedOutBlock, joinedBadge, squadPosition } from "./agents.js";
 
@@ -517,7 +517,7 @@ function squadList() {
             <span>${fmtDate(p.date_of_birth)} <span class="dim">(${ageOn(p.date_of_birth)})</span></span>
             <span>${p.height_cm ? `${p.height_cm} cm` : raw(`<span class="dim">no height</span>`)}</span>
             ${p.preferred_foot ? raw(html`<span>${footLabel(p.preferred_foot)} foot</span>`) : ""}
-            ${p.department ? raw(html`<span>${departmentLabel(p.department)}</span>`) : ""}
+            ${p.department ? raw(html`<span class="pill pill--ok">${departmentLabel(p.department)}</span>`) : ""}
           </span>
           ${can || sofa ? raw(html`
             <span class="squad__actions">
@@ -569,7 +569,7 @@ function openPlayer(player, fromAgent = null) {
   const p = player || {
     full_name: a?.full_name || "", date_of_birth: a?.date_of_birth || "", shirt_number: "",
     position: a ? squadPosition(a.positions) : positions[0].value, nationality: a?.nationality || "",
-    height_cm: a?.height_cm ?? "", preferred_foot: a?.preferred_foot || "", department: a?.department || "",
+    height_cm: a?.height_cm ?? "", preferred_foot: a?.preferred_foot || "", department: a?.department || "", is_supervisor: !!a?.is_supervisor,
     is_captain: !a && !S.players.some((x) => x.is_captain),
   };
   const missing = a ? [!a.date_of_birth && "date of birth", !a.nationality && "nationality"].filter(Boolean) : [];
@@ -650,6 +650,7 @@ function openPlayer(player, fromAgent = null) {
       <div class="field">
         <label for="p-dept">Department <span class="opt">optional</span></label>
         <select id="p-dept" name="department">${raw(departmentOptions(p.department))}</select>
+        ${raw(supervisorCheck(p))}
       </div>
       <label class="check">
         <input type="checkbox" name="is_captain" ${p.is_captain ? "checked" : ""}>
@@ -663,6 +664,7 @@ function openPlayer(player, fromAgent = null) {
     </form>`;
 
   const form = dlg.querySelector("form");
+  form.elements.department.onchange = (e) => syncSupervisor(e.target);
   const preview = form.querySelector("[data-photo-preview]");
   const note = form.querySelector("[data-photo-note]");
   const removeBtn = form.querySelector("[data-photo-remove]");
@@ -730,6 +732,7 @@ function openPlayer(player, fromAgent = null) {
       height_cm: fd.get("height_cm") === "" ? null : Number(fd.get("height_cm")),
       preferred_foot: fd.get("preferred_foot") || null,
       department: fd.get("department") || null,
+      is_supervisor: fd.get("is_supervisor") === "on",
       is_captain: fd.get("is_captain") === "on",
     };
     form.querySelectorAll("[data-err]").forEach((el) => (el.textContent = ""));

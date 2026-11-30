@@ -419,6 +419,7 @@ function exportAgents() {
     { label: "Preferred foot", get: (a) => footLabel(a.preferred_foot) },
     { label: "Height (cm)", get: (a) => a.height_cm ?? "" },
     { label: "Department", get: (a) => departmentLabel(a.department) },
+    { label: "Supervisor", get: (a) => (a.is_supervisor ? "Yes" : "") },
     { label: "Photo", get: (a) => (a.photo_path ? "Yes" : "") },
     { label: "About", get: (a) => a.about || "" },
     { label: "Status", get: (a) => agentStatus(a).label },
@@ -649,13 +650,13 @@ function markPaid(t, input) {
 }
 
 // ---------------------------------------------------------------- csv
-// Squad players grouped by department (list order, then "Not given"), teammates together.
+// Squad players grouped by department (list order, then "Not given"), supervisors first, teammates together.
 function byDepartment() {
   const team = (p) => S.teams.find((t) => t.id === p.team_id)?.name || "";
   const groups = [...DEPARTMENTS, { value: null, label: "Not given" }].map((d) => ({
     ...d,
     players: S.players.filter((p) => (p.department || null) === d.value)
-      .sort((a, b) => team(a).localeCompare(team(b)) || a.full_name.localeCompare(b.full_name)),
+      .sort((a, b) => b.is_supervisor - a.is_supervisor || team(a).localeCompare(team(b)) || a.full_name.localeCompare(b.full_name)),
   }));
   return { team, groups: groups.filter((g) => g.players.length) };
 }
@@ -667,11 +668,12 @@ function departmentGroups() {
       <summary><span class="dept__name">${g.label}</span><span class="dept__count">${g.players.length} player${g.players.length === 1 ? "" : "s"}</span></summary>
       <div class="table-scroll">
         <table class="fa-phases__table">
-          <thead><tr><th scope="col">Team</th><th scope="col">Player</th><th scope="col">Position</th><th scope="col">Nationality</th></tr></thead>
+          <thead><tr><th scope="col">Team</th><th scope="col">Player</th><th scope="col"><span class="visually-hidden">Supervisor</span></th><th scope="col">Position</th><th scope="col">Nationality</th></tr></thead>
           <tbody>
             ${g.players.map((p) => raw(html`<tr>
               <td>${team(p)}</td>
               <td>${p.full_name}${p.is_captain ? raw(` <span class="pill pill--accent" title="Captain">C</span>`) : ""}${p.joined_as ? raw(html` <span class="pill pill--loan">${p.joined_as === "loan" ? "Loan" : "Free agent"}</span>`) : ""}</td>
+              <td>${p.is_supervisor ? raw(`<span class="pill pill--accent" title="Supervisor">S</span>`) : ""}</td>
               <td>${positionLabel(p.position)}</td>
               <td>${raw(flagImg(p.nationality))}${countryName(p.nationality)}</td>
             </tr>`))}
@@ -688,6 +690,7 @@ function exportDepartments() {
     { label: "Department", get: (p) => p._dept },
     { label: "Team", get: team },
     { label: "Player", get: "full_name" },
+    { label: "Supervisor", get: (p) => (p.is_supervisor ? "Yes" : "") },
     { label: "Position", get: (p) => positionLabel(p.position) },
     { label: "Nationality", get: (p) => countryName(p.nationality) },
     { label: "Captain", get: (p) => (p.is_captain ? "Yes" : "") },
@@ -720,6 +723,7 @@ function exportPlayers() {
     { label: "Captain", get: (p) => (p.is_captain ? "Yes" : "") },
     { label: "Preferred foot", get: (p) => footLabel(p.preferred_foot) },
     { label: "Department", get: (p) => departmentLabel(p.department) },
+    { label: "Supervisor", get: (p) => (p.is_supervisor ? "Yes" : "") },
     { label: "Photo file", get: (p) => names[p.id] || "" },
     { label: "Joined as", get: (p) => (p.joined_as === "loan" ? `Loan from ${p.loan_from || "another team"}` : p.joined_as === "free_agent" ? "Free agent" : "") },
     { label: "On Sofascore", get: (p) => (p.on_sofascore ? "Yes" : "") },

@@ -161,13 +161,13 @@ export const DEPARTMENTS = [
   { value: "matchmove", label: "Matchmove" },
   { value: "modelling", label: "Modelling" },
   { value: "office", label: "Office" },
-  { value: "roto_paint", label: "Roto/Paint" },
   { value: "pipeline", label: "Pipeline" },
   { value: "previs", label: "Previs" },
   { value: "production", label: "Production" },
   { value: "rnd", label: "R&D" },
   { value: "recruitment", label: "Recruitment" },
   { value: "rigging", label: "Rigging" },
+  { value: "roto_paint", label: "Roto/Paint" },
   { value: "software", label: "Software" },
   { value: "systems", label: "Systems" },
   { value: "talent", label: "Talent" },
@@ -178,6 +178,17 @@ export const departmentLabel = (v) => DEPARTMENTS.find((d) => d.value === v)?.la
 export const departmentOptions = (selected) =>
   `<option value="">Not given</option>` +
   DEPARTMENTS.map((d) => `<option value="${d.value}"${d.value === selected ? " selected" : ""}>${esc(d.label)}</option>`).join("");
+// "Supervisor" goes with the department select: off until a department is chosen.
+export const supervisorCheck = (p) => html`
+  <label class="check">
+    <input type="checkbox" name="is_supervisor" ${p.department && p.is_supervisor ? "checked" : ""} ${p.department ? "" : "disabled"}>
+    <span>Supervisor</span>
+  </label>`;
+export function syncSupervisor(select) {
+  const box = select.form.elements.is_supervisor;
+  box.disabled = !select.value;
+  if (box.disabled) box.checked = false;
+}
 
 export const positions = config.positions || [
   { value: "forward", label: "Forward" }, { value: "goalkeeper", label: "Goalkeeper" },

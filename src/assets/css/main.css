@@ -2765,6 +2765,10 @@ a.team-chip--link .team-chip__name {
   margin-top: 0.15rem;
   accent-color: var(--accent);
 }
+.check:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
 .check--sm {
   font-size: 0.85rem;
   display: inline-flex;
@@ -2857,6 +2861,7 @@ a.team-chip--link .team-chip__name {
 .squad__meta {
   grid-area: meta;
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 0.15rem 0.9rem;
   font-size: 0.82rem;
@@ -4055,10 +4060,11 @@ fieldset.field legend {
   table-layout: fixed;
   min-width: 36rem;
 }
-.dept th:nth-child(1) { width: 25%; }
-.dept th:nth-child(2) { width: 40%; }
-.dept th:nth-child(3) { width: 15%; }
-.dept th:nth-child(4) { width: 20%; }
+.dept th:nth-child(1) { width: 24%; }
+.dept th:nth-child(2) { width: 34%; }
+.dept th:nth-child(3) { width: 9%; }
+.dept th:nth-child(4) { width: 14%; }
+.dept th:nth-child(5) { width: 19%; }
 .dept td {
   white-space: normal;
   overflow-wrap: anywhere;
