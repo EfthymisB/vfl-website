@@ -8,5 +8,14 @@
     "blurb": "One or two sentences about who they are and what they do for the league.",
     "background": "light"
   },
-  "list": []
+  "list": [
+    {
+      "name": "VFXwire",
+      "url": "https://vfxwire.com/",
+      "logo": "/assets/img/sponsors/vfxwire_logo.svg",
+      "role": "Supported by",
+      "blurb": "VFX news, studio announcements, VFX breakdowns, interviews and analysis from the visual effects and animation industry.",
+      "background": "dark"
+    }
+  ]
 }
