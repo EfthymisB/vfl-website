@@ -2684,13 +2684,18 @@ a.team-chip--link .team-chip__name {
   align-items: center;
   gap: 0.5rem;
 }
-.portal-h .count {
+.portal-h .count,
+.admin-more > summary .count {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--muted);
   background: var(--surface-3);
   border-radius: 100px;
   padding: 0.15rem 0.55rem;
+}
+.count--ok {
+  color: var(--accent);
+  background: rgba(167, 139, 255, 0.12);
 }
 .portal-section-head {
   display: flex;
@@ -4142,7 +4147,14 @@ fieldset.field legend {
   align-self: start;
 }
 .board-agent.is-signed {
-  border-color: rgba(167, 139, 255, 0.3);
+  border-color: rgba(167, 139, 255, 0.55);
+  background: linear-gradient(rgba(167, 139, 255, 0.08), rgba(167, 139, 255, 0.08)), var(--surface-2);
+  box-shadow: inset 2px 0 0  var(--accent);
+}
+.board-agent.is-signed .agent__head > .pill {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .board-agent .text-btn {
   margin-top: 0.15rem;

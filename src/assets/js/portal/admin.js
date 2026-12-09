@@ -251,7 +251,7 @@ function render() {
     </details>
 
     <details class="panel admin-more" id="board-free-agents" ${open("board-free-agents", true)}>
-      <summary>Free agents <span class="count">${S.agents.length}</span></summary>
+      <summary>Free agents <span class="count">${S.agents.length}</span> <span class="count count--ok">${S.agents.filter((a) => a.status === "available").length} available</span></summary>
       <div class="portal-section-head">
         <div class="btn-row">
           <a class="btn btn--ghost btn--sm" href="/free-agents/" target="_blank" rel="noopener">Public page</a>
